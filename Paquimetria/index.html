@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Download - Simulador de Paquímetro</title>
+    <link rel="icon" type="image/x-icon" href="Fotos do site/logo.ico">
+    <style>
+        /* RESET E CONFIGURAÇÕES BÁSICAS */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Fundo Sangue degradê para preto */
+            background: linear-gradient(135deg, #660000 0%, #300000 50%, #000000 100%);
+            color: #fff;
+            height: 100vh;
+            width: 100%;
+            overflow: hidden; 
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* ANIMAÇÃO DE FUNDO (CANVAS) */
+        #molecule-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0; 
+            pointer-events: none; 
+        }
+
+        /* BARRA SUPERIOR (HEADER) */
+        header {
+            width: 100%;
+            padding: 15px 30px;
+            background-color: rgba(0, 0, 0, 0.6); 
+            backdrop-filter: blur(5px);
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10;
+            position: relative;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            height: 50px;
+        }
+
+        .logo {
+            height: 100%; 
+            width: auto;
+            max-height: 45px;
+            object-fit: contain;
+        }
+
+        /* Barra separadora vertical */
+        .separator {
+            width: 2px;
+            height: 35px;
+            background-color: rgba(255, 255, 255, 0.5);
+            margin: 0 20px;
+            border-radius: 2px;
+        }
+
+        /* CONTEÚDO PRINCIPAL */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 10;
+            padding: 20px;
+            animation: fadeIn 1.5s ease-out;
+            overflow-y: auto; /* Permite rolagem do conteúdo principal em telas pequenas */
+        }
+
+        /* ÍCONE DO APP */
+        .app-icon {
+            width: 150px;
+            height: 150px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            margin-bottom: 30px;
+            background-color: #fff; 
+            padding: 10px;
+            object-fit: contain;
+            transition: transform 0.3s ease;
+        }
+
+        .app-icon:hover {
+            transform: scale(1.05);
+        }
+
+        /* TEXTOS */
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        p.description {
+            max-width: 600px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 40px;
+            color: #e0e0e0;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* BOTÃO DE DOWNLOAD */
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(45deg, #cc0000, #ff3333);
+            border: none;
+            border-radius: 50px;
+            text-decoration: none;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(204, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(204, 0, 0, 0.6);
+            background: linear-gradient(45deg, #aa0000, #dd0000);
+        }
+
+        .download-btn:active {
+            transform: translateY(1px);
+        }
+
+        /* Animação de entrada */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ======================================= */
+        /* MEDIA QUERY: AJUSTES PARA CELULARES */
+        /* ======================================= */
+        @media (max-width: 600px) {
+            
+            /* Header */
+            header {
+                padding: 10px 15px; /* Menos padding lateral */
+                justify-content: center;
+            }
+            .logo-container {
+                height: 40px; /* Reduz a altura da barra */
+            }
+            .logo {
+                max-height: 30px; /* Reduz o tamanho do logo */
+            }
+            .separator {
+                height: 30px; /* Reduz o separador */
+                margin: 0 10px;
+            }
+
+            /* Conteúdo Principal */
+            main {
+                padding: 10px;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            p.description {
+                font-size: 1rem; /* Fonte menor */
+                padding: 15px; /* Padding menor */
+                margin-bottom: 30px;
+            }
+            .app-icon {
+                width: 100px;
+                height: 100px;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="molecule-canvas"></canvas>
+
+    <header>
+        <div class="logo-container">
+            <img src="Fotos do site/Int.png" alt="Instituto Robert Bosch" class="logo">
+            
+            <div class="separator"></div>
+            
+            <img src="Fotos do site/unnamed.png" alt="SENAI" class="logo">
+        </div>
+    </header>
+
+    <main>
+        <img src="Fotos do site/logo.ico" alt="Ícone do Aplicativo" class="app-icon">
+
+        <h1>Aprenda Paquímetro 3D</h1>
+
+        <p class="description">
+            Este é um aplicativo educativo desenvolvido no ambiente <strong>OpenSpace3D</strong>. 
+            O objetivo é ensinar o usuário, de forma interativa e visual, a ler e interpretar medições 
+            utilizando um paquímetro virtual. Ideal para estudantes e profissionais da indústria.
+        </p>
+
+        <a href="https://drive.google.com/file/d/1fRF5LD-l5JIeWhVdxMU2792ELEowJlrT/view?usp=sharing" class="download-btn" target="_blank">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Baixar Aplicativo
+        </a>
+    </main>
+
+    <script>
+        const canvas = document.getElementById('molecule-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray;
+
+        // Configurar tamanho do canvas
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Classe da Molécula (Partícula)
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+
+            // Desenhar partícula
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = '#ffffff'; // Cor dos "átomos" (branco translúcido)
+                ctx.globalAlpha = 0.2; // Transparência
+                ctx.fill();
+            }
+
+            // Atualizar movimento
+            update() {
+                if (this.x > canvas.width || this.x < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.directionY = -this.directionY;
+                }
+
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        // Criar partículas
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000; // Densidade
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 3) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 1) - 0.5; // Velocidade lenta
+                let directionY = (Math.random() * 1) - 0.5;
+                let color = '#ffffff';
+
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        // Animar e desenhar linhas (ligações moleculares)
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, innerWidth, innerHeight);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+
+        // Desenhar linhas entre partículas próximas
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x)) + 
+                                   ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    
+                    if (distance < (canvas.width/7) * (canvas.height/7)) {
+                        opacityValue = 1 - (distance/15000);
+                        ctx.strokeStyle = 'rgba(200, 50, 50,' + opacityValue + ')'; // Linhas vermelhas sutis
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Redimensionar tela
+        window.addEventListener('resize', function() {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            init();
+        });
+
+        init();
+        animate();
+    </script>
+</body>
+</html>
